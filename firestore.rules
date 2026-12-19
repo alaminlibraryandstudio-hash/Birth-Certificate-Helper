@@ -1,0 +1,203 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOptString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function hasExactApplicationKeys(data) {
+      let allowed = [
+        'ownerId',
+        'applicantNameBn',
+        'applicantNameEn',
+        'childOrder',
+        'applicantDob',
+        'applicantNid',
+        'applicantGender',
+        'fatherNameBn',
+        'fatherNameEn',
+        'fatherDob',
+        'fatherNid',
+        'fatherBrn',
+        'motherNameBn',
+        'motherNameEn',
+        'motherDob',
+        'motherNid',
+        'motherBrn',
+        'divisionBn',
+        'divisionEn',
+        'districtBn',
+        'districtEn',
+        'upazilaBn',
+        'upazilaEn',
+        'wardNo',
+        'unionBn',
+        'unionEn',
+        'postOfficeBn',
+        'postOfficeEn',
+        'postCode',
+        'villageBn',
+        'villageEn',
+        'houseRoadBn',
+        'houseRoadEn',
+        'notes',
+        'status',
+        'docCount',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(allowed) && data.keys().hasOnly(allowed);
+    }
+
+    function isValidBirthApplication(data) {
+      return hasExactApplicationKeys(data)
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isOptString(data.applicantNameBn, 200)
+        && isOptString(data.applicantNameEn, 200)
+        && isOptString(data.childOrder, 50)
+        && isOptString(data.applicantDob, 30)
+        && isOptString(data.applicantNid, 30)
+        && data.applicantGender in ['', 'পুরুষ', 'মহিলা', 'অন্যান্য']
+        && isOptString(data.fatherNameBn, 200)
+        && isOptString(data.fatherNameEn, 200)
+        && isOptString(data.fatherDob, 30)
+        && isOptString(data.fatherNid, 30)
+        && isOptString(data.fatherBrn, 30)
+        && isOptString(data.motherNameBn, 200)
+        && isOptString(data.motherNameEn, 200)
+        && isOptString(data.motherDob, 30)
+        && isOptString(data.motherNid, 30)
+        && isOptString(data.motherBrn, 30)
+        && isOptString(data.divisionBn, 100)
+        && isOptString(data.divisionEn, 100)
+        && isOptString(data.districtBn, 100)
+        && isOptString(data.districtEn, 100)
+        && isOptString(data.upazilaBn, 100)
+        && isOptString(data.upazilaEn, 100)
+        && isOptString(data.wardNo, 30)
+        && isOptString(data.unionBn, 150)
+        && isOptString(data.unionEn, 150)
+        && isOptString(data.postOfficeBn, 150)
+        && isOptString(data.postOfficeEn, 150)
+        && isOptString(data.postCode, 20)
+        && isOptString(data.villageBn, 150)
+        && isOptString(data.villageEn, 150)
+        && isOptString(data.houseRoadBn, 200)
+        && isOptString(data.houseRoadEn, 200)
+        && isOptString(data.notes, 1000)
+        && data.status in ['draft', 'submitted']
+        && data.docCount is number
+        && data.docCount >= 0
+        && data.docCount <= 20
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isEditableDraftUpdate() {
+      return existing().status == 'draft'
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'applicantNameBn',
+          'applicantNameEn',
+          'childOrder',
+          'applicantDob',
+          'applicantNid',
+          'applicantGender',
+          'fatherNameBn',
+          'fatherNameEn',
+          'fatherDob',
+          'fatherNid',
+          'fatherBrn',
+          'motherNameBn',
+          'motherNameEn',
+          'motherDob',
+          'motherNid',
+          'motherBrn',
+          'divisionBn',
+          'divisionEn',
+          'districtBn',
+          'districtEn',
+          'upazilaBn',
+          'upazilaEn',
+          'wardNo',
+          'unionBn',
+          'unionEn',
+          'postOfficeBn',
+          'postOfficeEn',
+          'postCode',
+          'villageBn',
+          'villageEn',
+          'houseRoadBn',
+          'houseRoadEn',
+          'notes',
+          'status',
+          'docCount',
+          'updatedAt'
+        ]);
+    }
+
+    function isStatusTransitionUpdate() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    // Private per-owner birth registration applications (PII strictly isolated)
+    match /applications/{applicationId} {
+      allow get: if isVerifiedUser()
+        && isValidId(applicationId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(applicationId)
+        && isValidBirthApplication(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(applicationId)
+        && existing().ownerId == request.auth.uid
+        && isValidBirthApplication(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isEditableDraftUpdate()
+          || isStatusTransitionUpdate()
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(applicationId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

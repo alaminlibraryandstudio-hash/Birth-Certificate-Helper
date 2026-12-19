@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "BirthApplication": {
+      "title": "BirthApplication",
+      "description": "A birth registration application draft extracted from uploaded documents and verified by the operator.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the application owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicantNameBn": { "type": "string", "maxLength": 200 },
+        "applicantNameEn": { "type": "string", "maxLength": 200 },
+        "childOrder": { "type": "string", "maxLength": 50 },
+        "applicantDob": { "type": "string", "maxLength": 30 },
+        "applicantNid": { "type": "string", "maxLength": 30 },
+        "applicantGender": {
+          "type": "string",
+          "enum": ["", "পুরুষ", "মহিলা", "অন্যান্য"],
+          "maxLength": 30
+        },
+        "fatherNameBn": { "type": "string", "maxLength": 200 },
+        "fatherNameEn": { "type": "string", "maxLength": 200 },
+        "fatherDob": { "type": "string", "maxLength": 30 },
+        "fatherNid": { "type": "string", "maxLength": 30 },
+        "fatherBrn": { "type": "string", "maxLength": 30 },
+        "motherNameBn": { "type": "string", "maxLength": 200 },
+        "motherNameEn": { "type": "string", "maxLength": 200 },
+        "motherDob": { "type": "string", "maxLength": 30 },
+        "motherNid": { "type": "string", "maxLength": 30 },
+        "motherBrn": { "type": "string", "maxLength": 30 },
+        "divisionBn": { "type": "string", "maxLength": 100 },
+        "divisionEn": { "type": "string", "maxLength": 100 },
+        "districtBn": { "type": "string", "maxLength": 100 },
+        "districtEn": { "type": "string", "maxLength": 100 },
+        "upazilaBn": { "type": "string", "maxLength": 100 },
+        "upazilaEn": { "type": "string", "maxLength": 100 },
+        "wardNo": { "type": "string", "maxLength": 30 },
+        "unionBn": { "type": "string", "maxLength": 150 },
+        "unionEn": { "type": "string", "maxLength": 150 },
+        "postOfficeBn": { "type": "string", "maxLength": 150 },
+        "postOfficeEn": { "type": "string", "maxLength": 150 },
+        "postCode": { "type": "string", "maxLength": 20 },
+        "villageBn": { "type": "string", "maxLength": 150 },
+        "villageEn": { "type": "string", "maxLength": 150 },
+        "houseRoadBn": { "type": "string", "maxLength": 200 },
+        "houseRoadEn": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "submitted"],
+          "maxLength": 20
+        },
+        "docCount": {
+          "type": "number",
+          "description": "Number of documents used during extraction (no raw images stored in Firestore)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "applicantNameBn",
+        "applicantNameEn",
+        "childOrder",
+        "applicantDob",
+        "applicantNid",
+        "applicantGender",
+        "fatherNameBn",
+        "fatherNameEn",
+        "fatherDob",
+        "fatherNid",
+        "fatherBrn",
+        "motherNameBn",
+        "motherNameEn",
+        "motherDob",
+        "motherNid",
+        "motherBrn",
+        "divisionBn",
+        "divisionEn",
+        "districtBn",
+        "districtEn",
+        "upazilaBn",
+        "upazilaEn",
+        "wardNo",
+        "unionBn",
+        "unionEn",
+        "postOfficeBn",
+        "postOfficeEn",
+        "postCode",
+        "villageBn",
+        "villageEn",
+        "houseRoadBn",
+        "houseRoadEn",
+        "notes",
+        "status",
+        "docCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/BirthApplication" },
+      "description": "Private birth registration application drafts owned by individual verified Google users."
+    }
+  }
+}

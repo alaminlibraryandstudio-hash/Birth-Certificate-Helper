@@ -1,0 +1,6 @@
+{
+  "name": "জন্ম নিবন্ধন সহায়ক",
+  "description": "ডকুমেন্ট আপলোড করে এআই-এর মাধ্যমে জন্ম নিবন্ধন আবেদনের তথ্য বের করা, যাচাই, এক ক্লিকে কপি ও সংরক্ষণের সহায়ক ডেস্ক।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
